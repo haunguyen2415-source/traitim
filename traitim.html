@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trái tim đang đập — Cute</title>
+  <style>
+    :root{
+      --bg1:#0f0c29; --bg2:#302b63; --bg3:#24243e;
+      --heart:#ff2d55; --glow: #ff2d55aa; --txt:#ffffff;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; display:grid; place-items:center; overflow:hidden;
+      background: radial-gradient(1200px 800px at 50% 30%, #1a1930 0%, #0d0d17 60%),
+                  linear-gradient(120deg, var(--bg1), var(--bg2), var(--bg3));
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color:var(--txt);
+    }
+    .card{
+      position:relative; padding:28px 28px 36px; border-radius:24px;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08);
+      text-align:center;
+    }
+    .title{font-size:clamp(18px,2.8vw,26px); margin:0 0 14px; opacity:.9}
+    .subtitle{font-size:clamp(13px,2.2vw,16px); margin:10px 0 20px; opacity:.7}
+    .wrap{ width:min(60vmin,280px); height:min(60vmin,280px); display:grid; place-items:center; margin:auto; }
+    .heart { width: 60%; filter: drop-shadow(0 0 22px var(--glow)); }
+    .beat { animation: beat 1.05s ease-in-out infinite; }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.12); }
+      55% { transform: scale(0.98); }
+      75% { transform: scale(1.06); }
+    }
+    .ring{ position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
+    .ring::before{
+      content:""; width:88%; aspect-ratio:1/1; border-radius:999px;
+      box-shadow: 0 0 80px 20px var(--glow) inset, 0 0 80px 10px var(--glow);
+      opacity:.45; filter: blur(1px);
+    }
+    .field{ position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+    .mini{
+      position:absolute; width:14px; height:14px; transform:rotate(-45deg);
+    }
+    .mini::before, .mini::after{ content:""; position:absolute; width:14px; height:14px; background:var(--heart); border-radius:50%; }
+    .mini::before{ left:7px; }
+    .mini::after{ top:-7px; }
+    .hint{opacity:.7; font-size:12px; margin-top:10px}
+    .row{display:flex; gap:8px; justify-content:center; align-items:center; margin-top:14px}
+    button{
+      appearance:none; border:0; border-radius:999px; padding:10px 16px; font-weight:600; cursor:pointer;
+      background: linear-gradient(135deg, #ff7aa6, #ff2d55); color:white;
+      box-shadow: 0 8px 22px rgba(255,45,85,.35);
+    }
+    button:hover{ filter:brightness(1.05); }
+    .muted{ background: rgba(255,255,255,.08); box-shadow:none; }
+  </style>
+</head>
+<body>
+  <div class="field" aria-hidden="true" id="field"></div>
+  <div class="card">
+    <h1 class="title">Trái tim đang đập 💓</h1>
+    <p class="subtitle">Chạm hoặc bấm <b>Tạo tim</b> để thả tim bay tung tăng.</p>
+    <div class="wrap">
+      <div class="ring"></div>
+      <svg class="heart beat" id="heart" viewBox="0 0 32 29.6">
+        <path d="M23.6,0c-2.8,0-5.3,1.4-6.6,3.6C15.7,1.4,13.2,0,10.4,0 C4.7,0,0,4.7,0,10.4c0,11.1,16,19.2,16,19.2s16-8.1,16-19.2 C32,4.7,27.3,0,21.6,0z" fill="#ff2d55"/>
+      </svg>
+    </div>
+    <div class="row">
+      <button id="spawn">Tim Yêu</button>
+      <button id="toggle" class="muted">Không Yêu</button>
+    </div>
+    <div class="hint">♥♥♥Hà Anh♥♥♥.</div>
+  </div>
+  <script>
+    const field = document.getElementById('field');
+    function spawnHeart(x = Math.random()*window.innerWidth, y = window.innerHeight + 24){
+      const el = document.createElement('div');
+      el.className = 'mini';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      const duration = 3000 + Math.random()*3000;
+      const drift = (Math.random()*2-1) * 80;
+      const scale = .6 + Math.random()*1.6;
+      el.style.opacity = .85;
+      el.style.transform += ` scale(${scale})`;
+      field.appendChild(el);
+      const start = performance.now();
+      function frame(t){
+        const k = Math.min(1, (t-start)/duration);
+        const ease = 1 - Math.pow(1-k, 3);
+        el.style.transform = `translate(${drift*ease}px, ${-window.innerHeight*ease}px) rotate(-45deg) scale(${scale})`;
+        el.style.opacity = 1 - ease;
+        if(k<1) requestAnimationFrame(frame); else el.remove();
+      }
+      requestAnimationFrame(frame);
+    }
+    let ambient = setInterval(()=> spawnHeart(), 500);
+    const heart = document.getElementById('heart');
+    const spawnBtn = document.getElementById('spawn');
+    const toggleBtn = document.getElementById('toggle');
+    let paused = false;
+    spawnBtn.addEventListener('click', ()=>{
+      for(let i=0;i<12;i++) setTimeout(()=>spawnHeart(), i*60);
+    });
+    toggleBtn.addEventListener('click', ()=>{
+      paused = !paused;
+      if(paused){
+        heart.style.animationPlayState = 'paused';
+        clearInterval(ambient); ambient = null;
+        toggleBtn.textContent = 'Tiếp tục';
+        toggleBtn.classList.remove('muted');
+      }else{
+        heart.style.animationPlayState = 'running';
+        ambient = setInterval(()=> spawnHeart(), 500);
+        toggleBtn.textContent = 'Tạm dừng';
+        toggleBtn.classList.add('muted');
+      }
+    });
+    window.addEventListener('pointerdown', e=>{
+      for(let i=0;i<8;i++) setTimeout(()=>spawnHeart(e.clientX, e.clientY), i*40);
+    });
+  </script>
+</body>
+</html>
